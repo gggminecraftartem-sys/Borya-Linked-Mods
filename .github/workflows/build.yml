@@ -15,13 +15,13 @@ jobs:
 
       - name: Unpack project and prepare libs
         run: |
-          ls -la
           for z in *.zip; do
             if [ -f "$z" ]; then
               unzip -o "$z"
             fi
           done
           PROJ_DIR=$(dirname "$(find . -maxdepth 3 -name "build.gradle" -print -quit)")
+          sed -i "s/version '1.7-SNAPSHOT'/version '1.17.21'/" "$PROJ_DIR/build.gradle"
           echo "PROJ_DIR=$PROJ_DIR" >> $GITHUB_ENV
           mkdir -p "$PROJ_DIR/libs"
           cp mcfriend-1.0.0.jar "$PROJ_DIR/libs/mcfriend-1.0.0.jar"
@@ -35,7 +35,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10'
+          gradle-version: '9.5.1'
 
       - name: Build JAR
         working-directory: ${{ env.PROJ_DIR }}
