@@ -40,4 +40,4 @@ jobs:
           name: built-mods-jar
           path: |
             build/libs/*.jar
-            !build/libs/*-sources.jar
+            !build
