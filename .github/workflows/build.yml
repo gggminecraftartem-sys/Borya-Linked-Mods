@@ -15,9 +15,16 @@ jobs:
 
       - name: Unpack project and prepare libs
         run: |
-          unzip -o "borya-addons-api*.zip"
-          mkdir -p libs
-          cp mcfriend-1.0.0.jar libs/mcfriend-1.0.0.jar
+          ls -la
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              unzip -o "$z"
+            fi
+          done
+          PROJ_DIR=$(dirname "$(find . -maxdepth 3 -name "build.gradle" -print -quit)")
+          echo "PROJ_DIR=$PROJ_DIR" >> $GITHUB_ENV
+          mkdir -p "$PROJ_DIR/libs"
+          cp mcfriend-1.0.0.jar "$PROJ_DIR/libs/mcfriend-1.0.0.jar"
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -31,6 +38,7 @@ jobs:
           gradle-version: '8.10'
 
       - name: Build JAR
+        working-directory: ${{ env.PROJ_DIR }}
         run: gradle build
 
       - name: Upload built JARs
@@ -38,5 +46,5 @@ jobs:
         with:
           name: built-mods-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            ${{ env.PROJ_DIR }}/build/libs/*.jar
+            !${{ env.PROJ_DIR }}/build/libs/*-sources.jar
